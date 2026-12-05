@@ -21,6 +21,15 @@ class AppTest(unittest.TestCase):
     def test_status_page_ok(self):
         self.assertIn("wszystko dziala", app.status_page({"version": "0.2.0", "degraded": False, "dependencies": {}}))
 
+    def test_incident_history_hidden_when_flag_off(self):
+        ok = {"version": "0.2.0", "degraded": False, "dependencies": {}}
+        self.assertNotIn("Ostatnie incydenty", app.status_page(ok))
+        self.assertNotIn("Ostatnie incydenty", app.status_page(ok, {"incident-history": False}))
+
+    def test_incident_history_shown_when_flag_on(self):
+        ok = {"version": "0.2.0", "degraded": False, "dependencies": {}}
+        self.assertIn("Ostatnie incydenty", app.status_page(ok, {"incident-history": True}))
+
 
 if __name__ == "__main__":
     unittest.main()
