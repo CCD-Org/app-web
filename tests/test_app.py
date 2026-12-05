@@ -10,6 +10,17 @@ class AppTest(unittest.TestCase):
     def test_version(self):
         self.assertRegex(app.version(), r"^\d+\.\d+$")
 
+    def test_status_page_api_unavailable(self):
+        self.assertIn("API niedostepne", app.status_page(None))
+
+    def test_status_page_degraded(self):
+        page = app.status_page({"version": "0.2.0", "degraded": True,
+                                "dependencies": {"database": "ok", "payments-gateway": "down"}})
+        self.assertIn("payments-gateway", page)
+
+    def test_status_page_ok(self):
+        self.assertIn("wszystko dziala", app.status_page({"version": "0.2.0", "degraded": False, "dependencies": {}}))
+
 
 if __name__ == "__main__":
     unittest.main()
