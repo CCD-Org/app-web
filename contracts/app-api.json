@@ -1,1 +1,1 @@
-{"operations": ["getStatus"]}
+{"operations": ["getStatus", "notify"]}
