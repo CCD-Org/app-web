@@ -5,3 +5,7 @@ flags:
     test: true
     uat: false
     prod: false
+  commerce-portal:                 # CCD-20: kill switch funkcji zaleznych od zespolu CCD2 (app-orders, app-billing)
+    test: true
+    uat: true
+    prod: true
