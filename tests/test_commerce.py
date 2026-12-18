@@ -17,6 +17,13 @@ class Orders:
 
 
 class Billing:
+    def __init__(self):
+        self.sent = []
+
+    def send_invoice_email(self, order, email):
+        self.sent.append((order["id"], email))
+        return {"invoice": "FV/" + order["id"].split("-")[1], "notification": "N-1", "status": "queued"}
+
     def get_invoice_pdf(self, order):
         return {"number": "FV/" + order["id"].split("-")[1]}
 
@@ -33,6 +40,24 @@ class CommerceTest(unittest.TestCase):
     def test_reorder(self):
         self.assertEqual(commerce.reorder("ORD-1001", Orders(), {"commerce-portal": True}),
                          "Utworzono zamowienie ORD-1003 (98.00 PLN)")
+
+    def test_email_action_requires_address_and_flag(self):
+        on, prefs = {"commerce-portal": True}, {"email": "jan@example.com"}
+        self.assertIn("Wyslij fakture", commerce.order_page("ORD-1001", Orders(), Billing(), on, prefs))
+        self.assertNotIn("Wyslij fakture", commerce.order_page("ORD-1001", Orders(), Billing(), on, {"email": None}))
+        self.assertNotIn("Wyslij fakture", commerce.order_page("ORD-1001", Orders(), Billing(), {}, prefs))
+
+    def test_email_invoice(self):
+        billing = Billing()
+        self.assertEqual(commerce.email_invoice("ORD-1001", Orders(), billing, {"email": "jan@example.com"}, {"commerce-portal": True}),
+                         "Faktura FV/1001 zostanie wyslana na adres jan@example.com")
+        self.assertEqual(billing.sent, [("ORD-1001", "jan@example.com")])
+
+    def test_email_invoice_not_sent_without_address_or_flag(self):
+        billing = Billing()
+        self.assertIn("Ustaw adres", commerce.email_invoice("ORD-1001", Orders(), billing, {}, {"commerce-portal": True}))
+        self.assertIn("niedostepna", commerce.email_invoice("ORD-1001", Orders(), billing, {"email": "jan@example.com"}, {}))
+        self.assertEqual(billing.sent, [])
 
 
 if __name__ == "__main__":
